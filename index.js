@@ -14,7 +14,32 @@ const OBJECT_TYPE_ID = process.env.HUBSPOT_OBJECT_TYPE_ID;
 
 // TODO: ROUTE 1 - Create a new app.get route for the homepage to call your custom object data. Pass this data along to the front-end and create a new pug template in the views folder.
 
-// * Code for Route 1 goes here
+app.get('/', async (req, res) => {
+    const url = `https://api.hubapi.com/crm/v3/objects/${OBJECT_TYPE_ID}`;
+
+    const headers = {
+        Authorization: `Bearer ${PRIVATE_APP_ACCESS}`
+    };
+
+    try {
+        const response = await axios.get(url, {
+            headers,
+            params: {
+                properties: 'name,sku,brand',
+                limit: 100
+            }
+        });
+
+        res.render('homepage', {
+            title: 'Catalog Products | HubSpot Practicum',
+            data: response.data.results
+        });
+
+    } catch (error) {
+        console.error(error.response?.data || error.message);
+        res.status(500).send('Unable to retrieve products.');
+    }
+});
 
 // TODO: ROUTE 2 - Create a new app.get route for the form to create or update new custom object data. Send this data along in the next route.
 
@@ -28,7 +53,30 @@ app.get('/update-cobj', (req, res) => {
 
 // TODO: ROUTE 3 - Create a new app.post route for the custom objects form to create or update your custom object data. Once executed, redirect the user to the homepage.
 
-// * Code for Route 3 goes here
+app.post('/update-cobj', async (req, res) => {
+    const product = {
+        properties: {
+            name: req.body.name,
+            sku: req.body.sku,
+            brand: req.body.brand
+        }
+    };
+
+    const url = `https://api.hubapi.com/crm/v3/objects/${OBJECT_TYPE_ID}`;
+
+    const headers = {
+        Authorization: `Bearer ${PRIVATE_APP_ACCESS}`,
+        'Content-Type': 'application/json'
+    };
+
+    try {
+        await axios.post(url, product, { headers });
+        res.redirect('/');
+    } catch (error) {
+        console.error(error.response?.data || error.message);
+        res.status(500).send('Unable to create product.');
+    }
+});
 
 /** 
 * * This is sample code to give you a reference for how you should structure your calls. 
