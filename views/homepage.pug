@@ -1,0 +1,23 @@
+doctype html
+html
+    head
+        title= title
+        meta(name="viewport" content="width=device-width, initial-scale=1")
+        link(rel="stylesheet", href="/css/style.css")
+    body
+        h1 Catalog Products
+
+        a(href="/update-cobj") Add to this table
+
+        table
+            thead
+                tr
+                    th Name
+                    th SKU
+                    th Brand
+            tbody
+                each product in data
+                    tr
+                        td= product.properties.name
+                        td= product.properties.sku
+                        td= product.properties.brand
